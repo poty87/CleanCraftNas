@@ -58,7 +58,7 @@ OpenVPN server works (a router, another NAS brand, a PC).
 folder on a NAS mapped as `Y:`), the library only *references* the files and never moves them. CleanCraftNas works with
 the photos of any camera and with any NAS or shared folder Windows can reach.
 
-That is great until you want to get rid of a photo. In LightCraft (checked on version 0.21.1):
+That is great until you want to get rid of a photo. In LightCraft (checked on version 0.24.0):
 
 | Command | What happens to the library | What happens to the file on disk |
 |---|---|---|
@@ -357,7 +357,7 @@ Synology, ma va bene qualsiasi server OpenVPN (un router, un NAS di altra marca,
 
 LightCraft lavora con le foto **dove si trovano**: se aggiungi una cartella del NAS (per esempio montata come `Y:`), la libreria
 si limita a fare riferimento ai file. CleanCraftNas funziona con le foto di qualsiasi fotocamera e con qualsiasi NAS o
-cartella condivisa che Windows raggiunge. Quando però vuoi eliminare una foto (verificato sulla versione 0.21.1):
+cartella condivisa che Windows raggiunge. Quando però vuoi eliminare una foto (verificato sulla versione 0.24.0):
 
 - **Delete Photo** (tasto `Canc`) sposta la foto nel cestino (*Recently Deleted*);
 - **Empty Recently Deleted** e **Delete Permanently** la tolgono dalla libreria, **ma il file sul NAS resta**.

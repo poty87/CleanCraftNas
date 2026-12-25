@@ -163,6 +163,13 @@ TEXTS = {
     "st_reading": {"it": "Leggo il cestino della libreria…", "en": "Reading the library's trash…",
                    "de": "Papierkorb der Bibliothek wird gelesen…", "es": "Leyendo la papelera de la biblioteca…",
                    "fr": "Lecture de la corbeille de la bibliothèque…", "pt": "A ler o lixo da biblioteca…"},
+    "st_log_pending": {
+        "it": "Le ultime modifiche della libreria non sono ancora leggibili: chiudi LightCraft e riprova.",
+        "en": "The library's latest changes can't be read yet: close LightCraft and try again.",
+        "de": "Die letzten Änderungen der Bibliothek sind noch nicht lesbar: Schließe LightCraft und versuche es erneut.",
+        "es": "Los últimos cambios de la biblioteca aún no se pueden leer: cierra LightCraft e inténtalo de nuevo.",
+        "fr": "Les dernières modifications de la bibliothèque ne sont pas encore lisibles : fermez LightCraft et réessayez.",
+        "pt": "As últimas alterações da biblioteca ainda não se podem ler: feche o LightCraft e tente de novo."},
     "st_read_error": {"it": "Non riesco a leggere la libreria: {error}", "en": "Cannot read the library: {error}",
                       "de": "Die Bibliothek kann nicht gelesen werden: {error}",
                       "es": "No se puede leer la biblioteca: {error}",

@@ -141,9 +141,60 @@ def is_cli(path):
     return bool(path) and os.path.isfile(path) and os.path.basename(path).lower() == "lightcraft-cli.exe"
 
 
+def log_pending(lib):
+    """True se le ultime modifiche della libreria stanno solo nel registro (catalog.log) e non ancora in catalog.snap."""
+    try:
+        return os.path.getsize(os.path.join(lib, "catalog.log")) > 0
+    except OSError:
+        return False
+
+
+def settle_catalog(lib):
+    """Fa scrivere a LightCraft in catalog.snap le modifiche rimaste nel registro (library.compact). True se catalog.snap
+    è aggiornato.
+
+    Dalla 0.24 LightCraft, quando si chiude, non riscrive più i cataloghi sopra i 64 MB: leggendo solo catalog.snap una
+    foto appena ripristinata sembrerebbe ancora nel cestino, e il suo file verrebbe cancellato."""
+    if not log_pending(lib):
+        return True
+    if library_open_reason(lib):
+        return False
+    cli = load_settings().get("cli") or DEFAULT_CLI
+    if not is_cli(cli):
+        return False
+    try:
+        run_cli(cli, lib, [("library.compact", {})])
+    except (OSError, RuntimeError) as e:
+        log(f"catalog of {lib}: last changes still in catalog.log ({e})")
+        return False
+    return not log_pending(lib)
+
+
 def read_catalog(lib):
+    settle_catalog(lib)
     with open(os.path.join(lib, "catalog.snap"), encoding="utf-8") as f:
         return json.load(f)["catalog"]
+
+
+def still_in_trash(lib, plan):
+    """Le voci di `plan` che valgono ancora adesso: foto ancora nel cestino e file che nessuna foto attiva usa.
+
+    L'elenco può essere stato letto minuti prima (o con LightCraft aperto): prima di cancellare si rilegge la libreria,
+    e una foto ripristinata nel frattempo non si tocca."""
+    if not settle_catalog(lib):
+        raise RuntimeError(t("st_log_pending"))
+    photos = read_catalog(lib)["photos"].values()
+    trashed = {int(p["id"]) for p in photos if p.get("deleted")}
+    active = {os.path.normcase((p.get("source") or {}).get("path") or "") for p in photos if not p.get("deleted")}
+    good = []
+    for item in plan:
+        if item["id"] not in trashed:
+            log(f"not in the trash any more, left alone: {item['path'] or item['name']}")
+        elif item["action"] == "full" and any(os.path.normcase(f) in active for f in item["files"]):
+            log(f"file used by a photo of the library, left alone: {item['path']}")
+        else:
+            good.append(item)
+    return good
 
 
 def run_cli(cli, lib, commands):
@@ -533,6 +584,7 @@ def execute(lib, cli, plan, root, kept=BACKUPS_KEPT):
     reason = library_open_reason(lib)
     if reason:
         raise RuntimeError(t(reason))
+    plan = still_in_trash(lib, plan)
     backup = backup_library(lib, root, kept)
     log(f"--- cleanup of {lib} (backup: {backup})")
     removed, failed, deleted_files = [], [], 0
@@ -807,6 +859,9 @@ def find_converted(lib, libraries):
     c'è un DNG con lo stesso nome (o "-dng", come lo scrive PresetCraftAppLicator) che è una foto attiva della libreria;
     (3) dentro il DNG il nome dell'originale è proprio quel raw; (4) il DNG non è con perdita. Restituisce
     [{"path", "name", "bytes", "dng"}], ordinati per percorso."""
+    for other in [lib, *libraries]:
+        if other and is_library(other) and not settle_catalog(other):
+            raise RuntimeError(t("st_log_pending"))  # con un catalogo vecchio un raw in uso sembrerebbe libero
     cat = read_catalog(lib)
 
     def path_of(p):
